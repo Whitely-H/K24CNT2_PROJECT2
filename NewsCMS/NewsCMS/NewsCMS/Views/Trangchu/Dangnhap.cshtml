@@ -1,0 +1,402 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg: #e6ecf5;
+        --light: #ffffff;
+        --dark: #c5cedb;
+        --neu-out: 8px 8px 18px var(--dark), -8px -8px 18px var(--light);
+        --neu-out-sm: 4px 4px 9px var(--dark), -4px -4px 9px var(--light);
+        --neu-in: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
+        --neu-in-sm: inset 2px 2px 5px var(--dark), inset -2px -2px 5px var(--light);
+        --border: rgba(255, 255, 255, 0.62);
+        --accent: #0284c7;
+        --accent-grad: linear-gradient(135deg, #0284c7, #2563eb);
+        --text: #1e293b;
+        --text-sub: #475569;
+        --text-muted: #64748b;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+        *::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+    html,
+    body {
+        font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+        min-height: 100vh;
+        background: var(--bg) !important;
+        color: var(--text) !important;
+        position: relative;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .snowflake,
+    .star-dust {
+        display: none !important;
+    }
+
+    .login-page {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 25px;
+        position: relative;
+        z-index: 2;
+        perspective: 1400px;
+        perspective-origin: 50% 50%;
+        background: radial-gradient(circle at 50% 48%, rgba(2, 132, 199, 0.08), transparent 62%);
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 430px;
+        padding: 42px 38px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--neu-out);
+        position: relative;
+        z-index: 1;
+        color: var(--text);
+        transform-style: preserve-3d;
+        overflow: hidden;
+        animation: holoProject3D 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+        .login-card:hover {
+            transform: translateY(-3px) rotateX(1.5deg);
+            box-shadow: 12px 12px 24px var(--dark), -12px -12px 24px var(--light);
+        }
+
+        .login-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -35%;
+            height: 35%;
+            background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.22), rgba(255, 255, 255, 0.72), transparent);
+            pointer-events: none;
+            z-index: 5;
+            animation: holoScanBeam 1.1s cubic-bezier(0.25, 1, 0.5, 1) 0.1s both;
+        }
+
+        .login-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.18);
+            pointer-events: none;
+            opacity: 0;
+            animation: holoEdgeFlash 1.1s ease-out both;
+        }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+        animation: holoLayerPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    }
+
+    .login-logo {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 18px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--accent-grad);
+        color: #ffffff;
+        font-size: 27px;
+        font-weight: 800;
+        box-shadow: 5px 5px 12px rgba(2, 132, 199, 0.3), -4px -4px 10px var(--light);
+    }
+
+    .login-header h2 {
+        color: var(--text);
+        font-size: 26px;
+        margin-bottom: 8px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+    }
+
+    .login-header p {
+        color: var(--text-sub);
+        font-size: 14px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        animation: holoLayerPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    }
+
+        .form-group label {
+            display: block;
+            color: var(--text-sub);
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+    .input-box input {
+        width: 100%;
+        height: 50px;
+        padding: 0 16px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 12px;
+        outline: none;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text);
+        background: var(--bg);
+        box-shadow: var(--neu-in);
+        transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+        .input-box input:focus {
+            border-color: rgba(2, 132, 199, 0.45);
+            box-shadow: inset 5px 5px 10px var(--dark), inset -5px -5px 10px var(--light), 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .input-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+    .forgot-password {
+        display: block;
+        text-align: right;
+        margin-top: -8px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        animation: holoLayerPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    }
+
+        .forgot-password a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s ease;
+        }
+
+            .forgot-password a:hover {
+                opacity: 0.8;
+                text-decoration: underline;
+            }
+
+    .login-button {
+        width: 100%;
+        height: 50px;
+        border: none;
+        border-radius: 12px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 15.5px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--accent-grad);
+        box-shadow: 4px 4px 12px rgba(2, 132, 199, 0.3), -3px -3px 8px var(--light);
+        transition: transform 0.2s ease, filter 0.2s ease;
+        margin-top: 4px;
+        animation: holoLayerPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+    }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .login-button:active {
+            transform: scale(0.98);
+        }
+
+    .login-message {
+        padding: 11px 14px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #b91c1c;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 26px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(197, 206, 219, 0.55);
+        color: var(--text-muted);
+        font-size: 12px;
+        animation: holoLayerPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+    }
+
+    @@keyframes holoProject3D {
+        0% {
+            opacity: 0;
+            transform: perspective(1400px) rotateX(32deg) rotateY(-10deg) translateY(50px) translateZ(-140px) scaleY(0.68);
+            filter: brightness(1.3) blur(4px);
+        }
+
+        58% {
+            opacity: 1;
+            transform: perspective(1400px) rotateX(-4deg) rotateY(2deg) translateY(-6px) translateZ(18px) scaleY(1.01);
+            filter: brightness(1.06) blur(0);
+        }
+
+        100% {
+            opacity: 1;
+            transform: perspective(1400px) rotateX(0deg) rotateY(0deg) translateY(0) translateZ(0) scaleY(1);
+            filter: brightness(1) blur(0);
+        }
+    }
+
+    @@keyframes holoScanBeam {
+        0% {
+            top: -35%;
+            opacity: 0;
+        }
+
+        25% {
+            opacity: 1;
+        }
+
+        100% {
+            top: 115%;
+            opacity: 0;
+        }
+    }
+
+    @@keyframes holoEdgeFlash {
+        0% {
+            opacity: 0.9;
+        }
+
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @@keyframes holoLayerPop {
+        0% {
+            opacity: 0;
+            transform: translateY(14px) translateZ(-20px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0) translateZ(0);
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .login-card {
+            padding: 32px 24px;
+            border-radius: 20px;
+        }
+
+        .login-header h2 {
+            font-size: 23px;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-logo">N</div>
+            <h2>Chào mừng trở lại!</h2>
+            <p>Đăng nhập vào hệ thống NewsCMS</p>
+        </div>
+
+        <form method="post">
+            @if (ViewBag.thongbao != null)
+            {
+                <div class="login-message">@ViewBag.thongbao</div>
+            }
+
+            <div class="form-group">
+                <label for="TenTaiKhoan">Tên tài khoản</label>
+                <div class="input-box">
+                    <input type="text" id="TenTaiKhoan" name="TenTaiKhoan" placeholder="Nhập tên tài khoản" autocomplete="username" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="MatKhau">Mật khẩu</label>
+                <div class="input-box">
+                    <input type="password" id="MatKhau" name="MatKhau" placeholder="Nhập mật khẩu" autocomplete="current-password" required />
+                </div>
+            </div>
+
+            <div class="forgot-password">
+                <a asp-controller="Trangchu" asp-action="Quenmatkhau">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="login-button">Đăng nhập</button>
+        </form>
+
+        <div class="login-footer">© 2026 NewsCMS. All rights reserved.</div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const count = 35;
+        for (let i = 0; i < count; i++) {
+            const snow = document.createElement('div');
+            snow.classList.add('snowflake');
+            snow.innerHTML = i % 2 === 0 ? '❄' : '❅';
+            snow.style.left = Math.random() * window.innerWidth + 'px';
+            snow.style.top = -20 + Math.random() * -100 + 'px';
+            snow.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            snow.style.opacity = Math.random() * 0.7 + 0.3;
+            snow.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            snow.style.animationDelay = (Math.random() * 5) + 's';
+            document.body.appendChild(snow);
+
+            const star = document.createElement('div');
+            star.classList.add('star-dust');
+            star.innerHTML = '✦';
+            star.style.left = Math.random() * window.innerWidth + 'px';
+            star.style.top = -20 + Math.random() * -100 + 'px';
+            star.style.fontSize = (Math.random() * 8 + 8) + 'px';
+            star.style.opacity = Math.random() * 0.8 + 0.2;
+            star.style.animationDuration = (Math.random() * 5 + 3) + 's';
+            star.style.animationDelay = (Math.random() * 4) + 's';
+            document.body.appendChild(star);
+        }
+    });
+</script>

@@ -1,0 +1,1785 @@
+@using Microsoft.AspNetCore.Http
+@using NewsCMS.Models
+@using System.Collections.Generic
+@using System.Linq
+
+@section Styles {
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/Trangdau.css" asp-append-version="true" />
+
+    <style>
+        :root {
+            --bg: #e6ecf5;
+            --bg-glass: rgba(230, 236, 245, 0.88);
+            --light: #ffffff;
+            --dark: #c5cedb;
+            --neu-out: 6px 6px 14px var(--dark), -6px -6px 14px var(--light);
+            --neu-out-sm: 4px 4px 9px var(--dark), -4px -4px 9px var(--light);
+            --neu-in: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light);
+            --neu-in-sm: inset 2px 2px 5px var(--dark), inset -2px -2px 5px var(--light);
+            --border: rgba(255, 255, 255, 0.58);
+            --accent: #0284c7;
+            --accent-grad: linear-gradient(135deg, #0284c7, #2563eb);
+            --emerald: #059669;
+            --text: #1e293b;
+            --text-sub: #475569;
+            --text-muted: #64748b;
+            --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+            *::-webkit-scrollbar {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+            }
+
+        body,
+        .news-page {
+            background: var(--bg) !important;
+            background-image: none !important;
+            color: var(--text) !important;
+            font-family: var(--font-sans);
+            margin: 0;
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+            .news-page::before,
+            .news-page::after {
+                display: none !important;
+            }
+
+            .news-page .news-welcome,
+            .news-page .news-management,
+            .news-section-title,
+            .news-page .news-article,
+            .news-page .news-article:nth-child(even),
+            .news-page .news-article:nth-child(odd),
+            .sidebar-widget,
+            .news-empty,
+            .hoso-dropdown,
+            .ai-chat-window {
+                background: var(--bg) !important;
+                background-image: none !important;
+                border: 1px solid var(--border) !important;
+                box-shadow: var(--neu-out) !important;
+            }
+
+            .news-page .news-navigation .news-navigation-inner,
+            .news-search button,
+            .account-login,
+            .btn-hoso,
+            .management-link,
+            .btn-filter-reset,
+            .news-page .news-ad-card,
+            .news-pagination .pagination-link,
+            .ai-chat-btn-icon,
+            .ai-msg-bot,
+            .ai-chip {
+                background: var(--bg) !important;
+                border: 1px solid var(--border) !important;
+                box-shadow: var(--neu-out-sm) !important;
+            }
+
+                .news-page .news-navigation .category-link.category-active,
+                .welcome-label,
+                .management-role,
+                .management-icon,
+                .news-count,
+                .article-image-link,
+                .article-category,
+                .article-featured-badge,
+                .widget-tag,
+                .date-field-group input[type="date"],
+                .news-pagination .pagination-link.pagination-active,
+                .btn-hoso[aria-expanded="true"],
+                .ai-chat-footer input {
+                    background: var(--bg) !important;
+                    box-shadow: var(--neu-in-sm) !important;
+                }
+
+        .account-register,
+        .btn-filter-submit,
+        .ai-msg-user,
+        .ai-chat-footer button {
+            background: var(--accent-grad) !important;
+            color: #ffffff !important;
+            border: none !important;
+            box-shadow: 3px 3px 8px rgba(2, 132, 199, 0.26), -2px -2px 6px var(--light) !important;
+        }
+
+        .news-page .news-header {
+            background: var(--bg-glass) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border) !important;
+            box-shadow: 0 4px 14px rgba(197, 206, 219, 0.45) !important;
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .news-header-inner,
+        .news-page .news-navigation,
+        .news-main,
+        .footer-container,
+        .footer-bottom {
+            max-width: 1240px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .news-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .news-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text) !important;
+            letter-spacing: -0.4px;
+        }
+
+            .news-logo img {
+                width: 36px;
+                height: 36px;
+                object-fit: cover;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                box-shadow: var(--neu-out-sm);
+            }
+
+            .news-logo .logo-blue {
+                color: var(--accent);
+                -webkit-text-fill-color: initial;
+            }
+
+        .news-search {
+            flex: 1;
+            max-width: 450px;
+            display: flex;
+            align-items: center;
+            background: var(--bg) !important;
+            border: 1px solid rgba(255, 255, 255, 0.35) !important;
+            box-shadow: var(--neu-in) !important;
+            border-radius: 999px;
+            padding: 4px 5px 4px 18px;
+        }
+
+            .news-search input {
+                flex: 1;
+                height: 34px;
+                padding: 0;
+                background: transparent !important;
+                border: none !important;
+                outline: none !important;
+                color: var(--text) !important;
+                font-family: var(--font-sans);
+                font-size: 13.5px;
+            }
+
+                .news-search input::placeholder {
+                    color: var(--text-muted);
+                }
+
+            .news-search button {
+                color: var(--accent) !important;
+                height: 34px;
+                padding: 0 18px;
+                border-radius: 999px;
+                font-family: var(--font-sans);
+                font-weight: 600;
+                font-size: 13px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+                .news-search button:hover {
+                    background: var(--accent-grad) !important;
+                    color: #ffffff !important;
+                    border-color: transparent !important;
+                }
+
+        .news-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .account-login,
+        .account-register {
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .account-login {
+            color: var(--text) !important;
+        }
+
+            .account-login:hover {
+                color: var(--accent) !important;
+            }
+
+        .news-page .news-navigation {
+            margin-top: 18px;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            position: relative;
+            z-index: 900;
+        }
+
+            .news-page .news-navigation .news-navigation-inner {
+                width: 100%;
+                margin: 0;
+                padding: 12px 16px;
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: center;
+                gap: 10px;
+                overflow: visible !important;
+                border-radius: 18px;
+                -webkit-mask-image: none !important;
+                mask-image: none !important;
+            }
+
+            .news-page .news-navigation .category-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--text-sub) !important;
+                background: var(--bg) !important;
+                font-weight: 500;
+                font-size: 13.5px;
+                padding: 7px 15px;
+                border-radius: 999px;
+                text-decoration: none !important;
+                white-space: nowrap;
+                border: 1px solid transparent !important;
+                transition: all 0.2s ease;
+            }
+
+                .news-page .news-navigation .category-link::before,
+                .news-page .news-navigation .category-link::after {
+                    display: none !important;
+                    content: none !important;
+                }
+
+                .news-page .news-navigation .category-link:hover {
+                    color: var(--text) !important;
+                    border-color: var(--border) !important;
+                    box-shadow: var(--neu-out-sm) !important;
+                }
+
+                .news-page .news-navigation .category-link.category-active {
+                    color: var(--accent) !important;
+                    border-color: rgba(255, 255, 255, 0.35) !important;
+                    font-weight: 600;
+                }
+
+        .news-main {
+            margin-top: 22px;
+            margin-bottom: 32px;
+        }
+
+        .news-page .news-welcome {
+            border-radius: 20px;
+            padding: 32px 36px;
+            margin-bottom: 28px;
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+            .news-page .news-welcome::after {
+                display: none !important;
+            }
+
+        .welcome-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+        }
+
+        .news-page .news-welcome h1 {
+            font-size: 27px;
+            font-weight: 700;
+            line-height: 1.32;
+            margin: 14px 0 10px;
+            letter-spacing: -0.4px;
+            color: var(--text) !important;
+            background: none !important;
+            -webkit-text-fill-color: var(--text) !important;
+        }
+
+        .news-page .news-welcome p {
+            color: var(--text-sub) !important;
+            font-size: 14.5px;
+            margin: 0;
+            max-width: 540px;
+        }
+
+        .hero-visual-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 175px;
+            padding: 5px;
+            background: var(--bg);
+            box-shadow: var(--neu-in);
+        }
+
+            .hero-visual-card img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 12px;
+                display: block;
+                transition: transform 0.4s ease;
+            }
+
+        .news-welcome:hover .hero-visual-card img {
+            transform: scale(1.03);
+        }
+
+        .hero-visual-caption {
+            position: absolute;
+            inset: auto 5px 5px 5px;
+            padding: 10px 14px;
+            border-radius: 0 0 12px 12px;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.82), transparent);
+            font-size: 12px;
+            font-weight: 500;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .hero-visual-caption span:last-child {
+                color: #7dd3fc !important;
+            }
+
+        .news-page .news-management {
+            border-radius: 18px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+        }
+
+        .management-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-kicker {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .management-heading h2 {
+            margin: 2px 0 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text) !important;
+        }
+
+        .management-role {
+            color: var(--text-sub);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .management-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .management-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border-radius: 14px;
+            color: var(--text) !important;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13.5px;
+            transition: color 0.2s ease;
+        }
+
+            .management-link:hover {
+                color: var(--accent) !important;
+            }
+
+        .management-icon {
+            width: 34px;
+            height: 34px;
+            color: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .editorial-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 305px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .news-page .news-content {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            transition: opacity 0.2s ease;
+        }
+
+        .news-section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            border-radius: 16px;
+        }
+
+            .news-section-title h2 {
+                margin: 2px 0 0;
+                font-size: 19px;
+                font-weight: 700;
+                color: var(--text) !important;
+            }
+
+        .news-count {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .news-article-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .news-page .news-article,
+        .news-page .news-article:nth-child(even),
+        .news-page .news-article:nth-child(odd) {
+            display: flex;
+            gap: 20px;
+            padding: 18px;
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+            .news-page .news-article::before {
+                display: none !important;
+            }
+
+            .news-page .news-article:hover {
+                transform: translateY(-2px);
+                box-shadow: 8px 8px 18px var(--dark), -8px -8px 18px var(--light) !important;
+            }
+
+            .news-page .news-article:first-child {
+                flex-direction: column;
+            }
+
+                .news-page .news-article:first-child .article-image-link {
+                    flex: none;
+                    width: 100%;
+                    height: 270px;
+                    border-radius: 14px;
+                }
+
+                .news-page .news-article:first-child .article-body {
+                    padding: 6px 4px 2px;
+                }
+
+                .news-page .news-article:first-child .article-title {
+                    font-size: 20px;
+                }
+
+        .article-image-link {
+            flex: 0 0 225px;
+            height: 146px;
+            border-radius: 12px;
+            padding: 4px;
+            overflow: hidden;
+            display: block;
+        }
+
+        .article-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9px;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .news-article:hover .article-image {
+            transform: scale(1.04);
+        }
+
+        .article-image-empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            height: 100%;
+            border-radius: 9px;
+        }
+
+        .article-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .article-meta-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .article-category,
+        .article-featured-badge {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .article-category {
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .article-featured-badge {
+            color: #d97706;
+        }
+
+        .article-title {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+            .article-title a {
+                color: var(--text) !important;
+                text-decoration: none;
+                transition: color 0.18s ease;
+            }
+
+                .article-title a:hover {
+                    color: var(--accent) !important;
+                }
+
+        .article-summary {
+            font-size: 13.5px;
+            color: var(--text-sub) !important;
+            line-height: 1.6;
+            margin: 0 0 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(197, 206, 219, 0.55);
+        }
+
+        .article-date {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .article-read-more {
+            color: var(--accent) !important;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .editorial-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            position: sticky;
+            top: 84px;
+        }
+
+        .sidebar-widget {
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(197, 206, 219, 0.55);
+        }
+
+            .widget-header h3 {
+                margin: 0;
+                font-size: 13px;
+                font-weight: 700;
+                color: var(--text) !important;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+        .widget-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-sub);
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .date-filter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .date-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .date-field-group label {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text-sub);
+            }
+
+            .date-field-group input[type="date"] {
+                width: 100%;
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                color: var(--text);
+                padding: 9px 12px;
+                border-radius: 10px;
+                font-family: var(--font-sans);
+                font-size: 13px;
+                outline: none;
+                color-scheme: light;
+            }
+
+        .date-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+        }
+
+        .btn-filter-submit,
+        .btn-filter-reset {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-filter-reset {
+            color: var(--text-sub) !important;
+        }
+
+            .btn-filter-reset:hover {
+                color: var(--text) !important;
+            }
+
+        .date-error-box {
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .ad-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .news-page .news-ad-card {
+            border-radius: 12px;
+            padding: 4px;
+            overflow: hidden;
+            position: relative;
+            height: 88px;
+            transition: transform 0.2s ease;
+        }
+
+            .news-page .news-ad-card.ad-wide {
+                grid-column: span 2;
+                height: 116px;
+            }
+
+            .news-page .news-ad-card:hover {
+                transform: translateY(-2px);
+            }
+
+        .news-ad-card a {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .news-ad-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .news-ad-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .ad-tag {
+            position: absolute;
+            top: 9px;
+            right: 9px;
+            background: rgba(255, 255, 255, 0.88);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .news-empty {
+            text-align: center;
+            padding: 48px 20px;
+            border-radius: 18px;
+            color: var(--text-sub);
+        }
+
+            .news-empty span {
+                font-size: 32px;
+                display: block;
+                margin-bottom: 10px;
+                color: var(--text-muted);
+            }
+
+            .news-empty h3 {
+                color: var(--text);
+                font-size: 16px;
+                margin: 0 0 6px;
+            }
+
+        .news-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 28px;
+            padding-top: 20px;
+        }
+
+        .pagination-caption {
+            margin-right: 4px;
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .news-pagination .pagination-link {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            color: var(--text) !important;
+            border-radius: 10px;
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+            .news-pagination .pagination-link:hover,
+            .news-pagination .pagination-link.pagination-active {
+                color: var(--accent) !important;
+            }
+
+        .btn-hoso {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .btn-hoso:hover,
+            .btn-hoso[aria-expanded="true"] {
+                color: var(--accent);
+            }
+
+        .hoso-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 320px;
+            border-radius: 16px;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: all 0.2s ease;
+            color: var(--text);
+        }
+
+            .hoso-dropdown.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+        .news-page .news-footer {
+            background: var(--bg) !important;
+            color: var(--text-sub);
+            padding: 48px 0 24px;
+            margin-top: 64px;
+            border-top: 1px solid var(--border) !important;
+            box-shadow: 0 -4px 14px rgba(197, 206, 219, 0.35);
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid rgba(197, 206, 219, 0.55);
+        }
+
+        .footer-col h4 {
+            color: var(--text) !important;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .footer-col p {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-sub);
+            margin: 0 0 12px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: 8px;
+            }
+
+            .footer-links a {
+                color: var(--text-sub) !important;
+                text-decoration: none;
+                font-size: 13px;
+            }
+
+                .footer-links a:hover {
+                    color: var(--accent) !important;
+                }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .ai-chat-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: var(--bg);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            box-shadow: var(--neu-out);
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            width: 365px;
+            max-width: calc(100vw - 32px);
+            height: 490px;
+            border-radius: 20px;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+            .ai-chat-window.open {
+                display: flex;
+            }
+
+        .ai-chat-header {
+            border-bottom: 1px solid rgba(197, 206, 219, 0.55);
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-chat-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-chat-status {
+            font-size: 11px;
+            color: var(--emerald);
+            display: block;
+            margin-top: 1px;
+            font-weight: 500;
+        }
+
+        .ai-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-chat-btn-icon {
+            color: var(--text-sub);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .ai-msg {
+            padding: 10px 14px;
+            border-radius: 14px;
+            max-width: 85%;
+            word-wrap: break-word;
+            white-space: pre-line;
+        }
+
+        .ai-msg-bot {
+            align-self: flex-start;
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+
+            .ai-msg-bot a {
+                color: var(--accent);
+                font-weight: 600;
+                text-decoration: underline;
+            }
+
+        .ai-msg-user {
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-suggestions {
+            padding: 10px 12px;
+            border-top: 1px solid rgba(197, 206, 219, 0.55);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .ai-chip {
+            flex-shrink: 0;
+            color: var(--text-sub);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+            .ai-chip:hover {
+                color: var(--accent);
+            }
+
+        .ai-chat-footer {
+            padding: 12px;
+            border-top: 1px solid rgba(197, 206, 219, 0.55);
+            display: flex;
+            gap: 10px;
+        }
+
+            .ai-chat-footer input {
+                flex: 1;
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                color: var(--text);
+                padding: 9px 14px;
+                border-radius: 10px;
+                font-family: var(--font-sans);
+                font-size: 13px;
+                outline: none;
+            }
+
+            .ai-chat-footer button {
+                padding: 0 16px;
+                border-radius: 10px;
+                font-family: var(--font-sans);
+                font-weight: 600;
+                font-size: 13px;
+                cursor: pointer;
+            }
+
+                .ai-chat-footer button:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+
+        @@media (max-width: 1024px) {
+            .news-page .news-welcome,
+            .editorial-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .news-page .news-welcome {
+                padding: 24px;
+            }
+
+            .editorial-sidebar {
+                position: static;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .news-header-inner {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .news-search {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .news-page .news-navigation .news-navigation-inner {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .news-page .news-navigation .category-link {
+                font-size: 13px;
+                padding: 6px 12px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .news-page .news-article,
+            .news-page .news-article:nth-child(even),
+            .news-page .news-article:nth-child(odd) {
+                flex-direction: column;
+            }
+
+            .article-image-link {
+                flex: none;
+                width: 100%;
+                height: 185px;
+            }
+
+            .news-page .news-article:first-child .article-image-link {
+                height: 210px;
+            }
+        }
+    </style>
+}
+
+@{
+    ViewData["Title"] = "Trang chủ - NewsCMS";
+
+    var maTaiKhoan = Context.Session.GetInt32("MaTaiKhoan");
+    var maVaiTro = Context.Session.GetInt32("MaVaiTro") ?? 0;
+
+    IEnumerable<BaiVietModel> danhSachBaiViet =
+        ViewBag.bang as IEnumerable<BaiVietModel>
+        ?? Enumerable.Empty<BaiVietModel>();
+
+    danhSachBaiViet = danhSachBaiViet
+        .Where(x => x.TrangThai == "Hoàn Thành")
+        .ToList();
+
+    int soLuongBaiViet = danhSachBaiViet.Count();
+}
+
+<div class="news-page">
+
+    <header class="news-header">
+        <div class="news-header-inner">
+            <a asp-controller="Trangchu" asp-action="Trangdau" class="news-logo">
+                <img src="/images/logo.png" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1614680376593-902f74cf0d41?auto=format&fit=crop&w=120&q=80';" alt="NewsCMS" />
+                <span>News<span class="logo-blue">CMS</span></span>
+            </a>
+
+            <form asp-controller="Trangchu" asp-action="Trangdau" method="get" class="news-search" id="newsSearch">
+                <input type="text" name="timkiem" value="@ViewBag.timkiem" placeholder="Tìm kiếm bài viết, chủ đề, từ khóa..." />
+                <button type="submit">⌕ Tìm kiếm</button>
+            </form>
+
+            <div class="news-account">
+                @if (!maTaiKhoan.HasValue)
+                {
+                    <a href="/Trangchu/Dangnhap" class="account-login">Đăng nhập</a>
+                    <a href="/Trangchu/Dangky" class="account-register">Đăng ký</a>
+                }
+                else
+                {
+                    <button type="button" id="btnHoso" class="btn-hoso" data-url="@Url.Action("Hoso", "Hoso")" aria-expanded="false">
+                        <i class="fas fa-user-circle"></i> Hồ Sơ <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div id="khungHoso" class="hoso-dropdown"></div>
+                }
+            </div>
+        </div>
+    </header>
+
+    <nav class="news-navigation">
+        <div class="news-navigation-inner">
+            <a asp-controller="Trangchu" asp-action="Trangdau" class="category-link category-home @(ViewBag.maDanhMuc == null ? "category-active" : "")">⌂ Trang chủ</a>
+            @if (ViewBag.bangdanhmuc != null)
+            {
+                foreach (var dm in ViewBag.bangdanhmuc)
+                {
+                    <a asp-controller="Trangchu" asp-action="Trangdau" asp-route-maDanhMuc="@dm.MaDanhMuc" class="category-link @(ViewBag.maDanhMuc == dm.MaDanhMuc ? "category-active" : "")">
+                        @dm.TenDanhMuc
+                    </a>
+                }
+            }
+        </div>
+    </nav>
+
+    <main class="news-main">
+        <section class="news-welcome">
+            <div class="hero-copy">
+                <span class="welcome-label">
+                    <span class="live-dot"></span> NEWSROOM • CẬP NHẬT LIÊN TỤC
+                </span>
+                <h1>Toàn cảnh tin tức công nghệ, kinh tế & đời sống mỗi ngày</h1>
+                <p>Hệ thống tổng hợp thông tin đa chiều, chọn lọc chuyên sâu và hỗ trợ tìm kiếm thông minh bằng trợ lý AI.</p>
+            </div>
+            <div class="hero-visual-card">
+                <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=900&q=80" alt="NewsCMS Editorial" loading="lazy" />
+                <div class="hero-visual-caption">
+                    <span>Tòa soạn số NewsCMS</span>
+                    <span style="font-family:var(--font-mono);">@ViewBag.soluongbaiviet BÀI VIẾT</span>
+                </div>
+            </div>
+        </section>
+
+        @if (maTaiKhoan.HasValue && maVaiTro > 0)
+        {
+            <section class="news-management">
+                <div class="management-heading">
+                    <div>
+                        <span class="section-kicker">KHU VỰC ĐIỀU HÀNH</span>
+                        <h2>Quản lý hệ thống</h2>
+                    </div>
+                    <span class="management-role">
+                        @(maVaiTro == 1 ? "Quản trị viên" : maVaiTro == 2 ? "Biên tập viên" : maVaiTro == 3 ? "Chủ biên" : "Người dùng")
+                    </span>
+                </div>
+                <div class="management-links">
+                    @if (maVaiTro == 1)
+                    {
+                        <a asp-controller="Thongke" asp-action="Thongke" class="management-link">
+                            <span class="management-icon">▥</span>
+                            <span>Thống kê và quản lý dữ liệu</span>
+                        </a>
+                    }
+                    else if (maVaiTro == 2 || maVaiTro == 3)
+                    {
+                        <a asp-controller="Quanlybaiviet" asp-action="Quanlybaiviet" class="management-link">
+                            <span class="management-icon">✎</span>
+                            <span>Quản lý bài viết</span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        <div class="editorial-layout">
+            <section class="news-content" id="newsContent">
+                <div class="news-section-title">
+                    <div>
+                        <span class="section-kicker">DÒNG SỰ KIỆN</span>
+                        <h2>Tin tức mới nhất</h2>
+                    </div>
+                    <span class="news-count">@ViewBag.soluongbaiviet bài viết</span>
+                </div>
+
+                <div class="news-article-list">
+                    @if (soLuongBaiViet > 0)
+                    {
+                        int idxBaiViet = 0;
+                        foreach (var item in danhSachBaiViet)
+                        {
+                            idxBaiViet++;
+                            <article class="news-article">
+                                <a asp-controller="Giaodienbaiviet" asp-action="ChiTiet" asp-route-id="@item.MaBaiViet" class="article-image-link">
+                                    @if (!string.IsNullOrWhiteSpace(item.AnhDaiDien))
+                                    {
+                                        <img class="article-image" src="@Url.Content("~/images/" + item.AnhDaiDien)" alt="@item.TieuDe" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="article-image article-image-empty">NEWSCMS</div>
+                                    }
+                                </a>
+                                <div class="article-body">
+                                    <div class="article-meta-top">
+                                        <span class="article-category">TIN TỨC</span>
+                                        @if (idxBaiViet == 1)
+                                        {
+                                            <span class="article-featured-badge">★ TIÊU ĐIỂM</span>
+                                        }
+                                    </div>
+                                    <h3 class="article-title">
+                                        <a asp-controller="Giaodienbaiviet" asp-action="ChiTiet" asp-route-id="@item.MaBaiViet">@item.TieuDe</a>
+                                    </h3>
+                                    @if (!string.IsNullOrWhiteSpace(item.TomTat))
+                                    {
+                                        <p class="article-summary">@item.TomTat</p>
+                                    }
+                                    <div class="article-footer">
+                                        <span class="article-date">◷ @item.NgayTao.ToString("dd/MM/yyyy")</span>
+                                        <a asp-controller="Giaodienbaiviet" asp-action="ChiTiet" asp-route-id="@item.MaBaiViet" class="article-read-more">Đọc chi tiết →</a>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    }
+                    else
+                    {
+                        <div class="news-empty">
+                            <span>▤</span>
+                            <h3>Không tìm thấy bài viết</h3>
+                            <p>Hiện tại chưa có bài viết nào phù hợp. Hãy thử từ khóa khác hoặc chọn danh mục khác.</p>
+                        </div>
+                    }
+                </div>
+
+                @if (ViewBag.tongsotrang > 1)
+                {
+                    <nav class="news-pagination" aria-label="Phân trang">
+                        <span class="pagination-caption">Trang</span>
+                        @if (ViewBag.trang > 1)
+                        {
+                            <a asp-action="Trangdau" asp-route-trang="@(ViewBag.trang - 1)" asp-route-timkiem="@ViewBag.timkiem" asp-route-maDanhMuc="@ViewBag.maDanhMuc" class="pagination-link">‹</a>
+                        }
+                        @for (int i = 1; i <= ViewBag.tongsotrang; i++)
+                        {
+                            <a asp-action="Trangdau" asp-route-trang="@i" asp-route-timkiem="@ViewBag.timkiem" asp-route-maDanhMuc="@ViewBag.maDanhMuc" class="pagination-link @(i == ViewBag.trang ? "pagination-active" : "")">@i</a>
+                        }
+                        @if (ViewBag.trang < ViewBag.tongsotrang)
+                        {
+                            <a asp-action="Trangdau" asp-route-trang="@(ViewBag.trang + 1)" asp-route-timkiem="@ViewBag.timkiem" asp-route-maDanhMuc="@ViewBag.maDanhMuc" class="pagination-link pagination-next">Tiếp →</a>
+                        }
+                    </nav>
+                }
+            </section>
+
+            <aside class="editorial-sidebar">
+                <div class="sidebar-widget">
+                    <div class="widget-header">
+                        <h3>Lọc theo thời gian</h3>
+                        <span class="widget-tag">FILTER</span>
+                    </div>
+
+                    <form method="get" asp-action="Trangdau" id="locTheoNgay" class="date-filter-form">
+                        <input type="hidden" name="timkiem" value="@ViewBag.timkiem" />
+                        <input type="hidden" name="maDanhMuc" value="@ViewBag.maDanhMuc" />
+                        <input type="hidden" name="daLocNgay" value="1" />
+
+                        <div id="bayLoiNgay" style="display: @(string.IsNullOrEmpty(ViewBag.LoiNgay as string) ? "none" : "block");">
+                            @if (!string.IsNullOrEmpty(ViewBag.LoiNgay as string))
+                            {
+                                <div class="date-error-box">
+                                    @ViewBag.LoiNgay
+                                </div>
+                            }
+                        </div>
+
+                        <div class="date-field-group">
+                            <label>Từ ngày:</label>
+                            <input type="date" name="tuNgay" value="@ViewBag.TuNgay" />
+                        </div>
+
+                        <div class="date-field-group">
+                            <label>Đến ngày:</label>
+                            <input type="date" name="denNgay" value="@ViewBag.DenNgay" />
+                        </div>
+
+                        <div class="date-actions">
+                            <button type="submit" class="btn-filter-submit">Lọc dữ liệu</button>
+                            <a asp-action="Trangdau" asp-route-maDanhMuc="@ViewBag.maDanhMuc" class="btn-filter-reset">Đặt lại</a>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sidebar-widget">
+                    <div class="widget-header">
+                        <h3>Đối tác & Tài trợ</h3>
+                        <span class="widget-tag">ADS</span>
+                    </div>
+
+                    <div class="ad-grid">
+                        <div class="news-ad-card ad-wide">
+                            <span class="ad-tag">SPONSORED</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao1.jpg")" alt="Quảng cáo 1" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao2.jpg")" alt="Quảng cáo 2" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao3.jpg")" alt="Quảng cáo 3" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao4.jpg")" alt="Quảng cáo 4" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao5.jpg")" alt="Quảng cáo 5" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card ad-wide">
+                            <span class="ad-tag">PARTNER</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao6.jpg")" alt="Quảng cáo 6" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao7.jpg")" alt="Quảng cáo 7" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao8.jpg")" alt="Quảng cáo 8" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao9.jpg")" alt="Quảng cáo 9" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                        <div class="news-ad-card">
+                            <span class="ad-tag">AD</span>
+                            <a href="#"><img src="@Url.Content("~/images/quangcao10.jpg")" alt="Quảng cáo 10" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=400&q=80';" /></a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="news-footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>Về NewsCMS</h4>
+                <p>Hệ thống quản lý và cung cấp thông tin tổng hợp hàng đầu, cập nhật tin tức công nghệ, kinh tế và đời sống mỗi ngày.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Danh mục nổi bật</h4>
+                <ul class="footer-links">
+                    <li><a asp-controller="Trangchu" asp-action="Trangdau">Trang chủ</a></li>
+                    <li><a href="#">Công nghệ mới</a></li>
+                    <li><a href="#">Kinh tế - Tài chính</a></li>
+                    <li><a href="#">Giáo dục & Đời sống</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Hỗ trợ & Hợp tác</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Quy chế hoạt động</a></li>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Đăng ký đặt quảng cáo</a></li>
+                    <li><a href="#">Liên hệ tòa soạn</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Kết nối với chúng tôi</h4>
+                <p>Hotline: 1900 xxxx<br>Email: contact@newscms.vn</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© @DateTime.Now.Year NewsCMS. All rights reserved.</div>
+            <div>Thiết kế bởi Đội ngũ phát triển NewsCMS</div>
+        </div>
+    </footer>
+</div>
+
+<button type="button" id="btnToggleAiChat" class="ai-chat-toggle" title="Chat với Trợ lý AI">🤖</button>
+
+<div id="aiChatWindow" class="ai-chat-window">
+    <div class="ai-chat-header">
+        <div>
+            <div class="ai-chat-title">🤖 Trợ lý AI NewsCMS</div>
+            <span class="ai-chat-status">● Trực tuyến • Hỗ trợ tìm tin</span>
+        </div>
+        <div class="ai-header-actions">
+            <button type="button" id="btnClearAiChat" class="ai-chat-btn-icon" title="Làm mới đoạn chat">↻</button>
+            <button type="button" id="btnCloseAiChat" class="ai-chat-btn-icon" title="Đóng">✕</button>
+        </div>
+    </div>
+
+    <div id="aiChatMessages" class="ai-chat-messages">
+        <div class="ai-msg ai-msg-bot">Xin chào! Mình là trợ lý AI của NewsCMS. Bạn muốn tìm bài viết mới nhất, xem gợi ý bài hay hay hỏi bất cứ chủ đề nào khác cứ chọn gợi ý bên dưới hoặc nhắn cho mình nhé!</div>
+    </div>
+
+    <div class="ai-suggestions">
+        <button type="button" class="ai-chip" data-q="Các bài viết mới nhất trên web là gì?">📰 Tin mới nhất</button>
+        <button type="button" class="ai-chip" data-q="Gợi ý cho mình vài bài viết đáng đọc hôm nay">✨ Gợi ý bài hay</button>
+        <button type="button" class="ai-chip" data-q="Có bài viết nào về công nghệ hoặc AI không?">💻 Tin công nghệ</button>
+    </div>
+
+    <div class="ai-chat-footer">
+        <input type="text" id="aiChatInput" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" />
+        <button type="button" id="btnSendAiChat">Gửi</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const newsContent = document.getElementById('newsContent');
+            const searchForm = document.getElementById('newsSearch');
+            const btnHoso = document.getElementById('btnHoso');
+            const khungHoso = document.getElementById('khungHoso');
+
+            if (btnHoso && khungHoso) {
+                btnHoso.addEventListener('click', async function (event) {
+                    event.stopPropagation();
+                    if (khungHoso.classList.contains('show')) {
+                        khungHoso.classList.remove('show');
+                        btnHoso.setAttribute('aria-expanded', 'false');
+                        return;
+                    }
+                    khungHoso.classList.add('show');
+                    btnHoso.setAttribute('aria-expanded', 'true');
+                    if (khungHoso.dataset.loaded === 'true') return;
+                    khungHoso.innerHTML = '<div class="p-3 text-center">Đang tải thông tin...</div>';
+                    try {
+                        const response = await fetch(btnHoso.dataset.url);
+                        if (response.status === 401) { window.location.href = '/Trangchu/Dangnhap'; return; }
+                        if (!response.ok) throw new Error('Không thể tải hồ sơ.');
+                        khungHoso.innerHTML = await response.text();
+                        khungHoso.dataset.loaded = 'true';
+                    } catch (error) {
+                        khungHoso.innerHTML = '<div class="p-3 text-danger">Không thể tải thông tin hồ sơ.</div>';
+                    }
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (!khungHoso.contains(event.target) && !btnHoso.contains(event.target)) {
+                        khungHoso.classList.remove('show');
+                        btnHoso.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+
+            if (newsContent) {
+                async function loadPage(url, addHistory = true) {
+                    newsContent.style.opacity = '0.5';
+                    try {
+                        const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                        if (!response.ok) throw new Error('Không thể tải trang.');
+                        const html = await response.text();
+                        const parser = new DOMParser();
+                        const newDocument = parser.parseFromString(html, 'text/html');
+                        const newContent = newDocument.getElementById('newsContent');
+                        if (!newContent) { window.location.href = url; return; }
+                        newsContent.innerHTML = newContent.innerHTML;
+                        if (newDocument.title) document.title = newDocument.title;
+                        if (addHistory) window.history.pushState({}, '', url);
+                        updateCategoryActive(url);
+                        newsContent.style.opacity = '1';
+                        window.scrollTo({ top: newsContent.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' });
+                    } catch (error) {
+                        newsContent.style.opacity = '1';
+                        window.location.href = url;
+                    }
+                }
+
+                function updateCategoryActive(url) {
+                    const currentUrl = new URL(url, window.location.origin);
+                    const currentCategory = currentUrl.searchParams.get('maDanhMuc') || '';
+                    document.querySelectorAll('.news-navigation .category-link').forEach(link => {
+                        const linkUrl = new URL(link.href, window.location.origin);
+                        const linkCategory = linkUrl.searchParams.get('maDanhMuc') || '';
+                        const isHome = link.classList.contains('category-home');
+                        link.classList.toggle('category-active', isHome ? currentCategory === '' : linkCategory === currentCategory);
+                    });
+                }
+
+                document.addEventListener('click', function (event) {
+                    const link = event.target.closest('.news-navigation .category-link, .news-pagination a');
+                    if (!link || !link.href) return;
+                    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || link.target === '_blank' || link.hasAttribute('download')) return;
+                    const url = new URL(link.href, window.location.origin);
+                    if (url.origin !== window.location.origin) return;
+                    event.preventDefault();
+                    loadPage(url.href);
+                });
+
+                if (searchForm) {
+                    searchForm.addEventListener('submit', function (event) {
+                        event.preventDefault();
+                        const formData = new FormData(searchForm);
+                        const params = new URLSearchParams(formData);
+                        const url = new URL(searchForm.action, window.location.origin);
+                        url.search = params.toString();
+                        loadPage(url.href);
+                    });
+                }
+
+                window.addEventListener('popstate', function () { loadPage(window.location.href, false); });
+            }
+
+            const btnToggleAiChat = document.getElementById('btnToggleAiChat');
+            const btnCloseAiChat = document.getElementById('btnCloseAiChat');
+            const btnClearAiChat = document.getElementById('btnClearAiChat');
+            const aiChatWindow = document.getElementById('aiChatWindow');
+            const aiChatMessages = document.getElementById('aiChatMessages');
+            const aiChatInput = document.getElementById('aiChatInput');
+            const btnSendAiChat = document.getElementById('btnSendAiChat');
+            const chatHistory = [];
+
+            if (btnToggleAiChat && aiChatWindow) {
+                btnToggleAiChat.addEventListener('click', function () {
+                    aiChatWindow.classList.toggle('open');
+                    if (aiChatWindow.classList.contains('open')) aiChatInput.focus();
+                });
+
+                btnCloseAiChat.addEventListener('click', function () {
+                    aiChatWindow.classList.remove('open');
+                });
+
+                btnClearAiChat.addEventListener('click', function () {
+                    chatHistory.length = 0;
+                    aiChatMessages.innerHTML =
+                        '<div class="ai-msg ai-msg-bot">Đã làm mới cuộc trò chuyện! Bạn cần mình tìm bài viết gì hay giải đáp thắc mắc nào nhỉ?</div>';
+                });
+
+                document.querySelectorAll('.ai-chip').forEach(chip => {
+                    chip.addEventListener('click', function () {
+                        guiTinNhanAi(this.dataset.q);
+                    });
+                });
+
+                aiChatInput.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        guiTinNhanAi();
+                    }
+                });
+
+                btnSendAiChat.addEventListener('click', () => guiTinNhanAi());
+            }
+
+            function dinhDangTinNhanBot(text) {
+                const escaped = text
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+                return escaped
+                    .replace(/\[[^\]]+\]\((?:https?:\/\/[^/\s)]+)?(\/Giaodienbaiviet\/ChiTiet\/\d+)\)/gi, ' <a href="$1">👉 Xem bài viết</a>')
+                    .replace(/\(?(\/Giaodienbaiviet\/ChiTiet\/\d+)\)?/gi, ' <a href="$1">👉 Xem bài viết</a>')
+                    .replace(/https?:\/\/(?:(?!&lt;|&gt;|&quot;)[^\s"')\]])+?(?=[.,;!?]*(?:\s|$|&lt;|&gt;|&quot;|[)"'\]]))/gi, url => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+            }
+
+            async function guiTinNhanAi(presetText) {
+                const text = (presetText || aiChatInput.value).trim();
+                if (!text) return;
+
+                const userDiv = document.createElement('div');
+                userDiv.className = 'ai-msg ai-msg-user';
+                userDiv.textContent = text;
+                aiChatMessages.appendChild(userDiv);
+
+                if (!presetText) aiChatInput.value = '';
+                aiChatInput.disabled = true;
+                btnSendAiChat.disabled = true;
+
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'ai-msg ai-msg-bot';
+                loadingDiv.textContent = 'Đang suy nghĩ...';
+                aiChatMessages.appendChild(loadingDiv);
+                aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+
+                try {
+                    const res = await fetch('@Url.Action("HoiAI", "Chat")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            Message: text,
+                            History: chatHistory
+                        })
+                    });
+
+                    if (!res.ok) {
+                        let errorMessage = `Máy chủ trả về lỗi HTTP ${res.status}.`;
+                        try {
+                            const errorData = await res.json();
+                            if (errorData.reply) errorMessage = errorData.reply;
+                        } catch { }
+                        loadingDiv.textContent = `⚠️ ${errorMessage}`;
+                    } else {
+                        const data = await res.json();
+                        loadingDiv.innerHTML = dinhDangTinNhanBot(data.reply || 'Không có phản hồi.');
+                        chatHistory.push({ role: 'user', content: text });
+                        chatHistory.push({ role: 'assistant', content: data.reply || '' });
+
+                        if (chatHistory.length > 20) {
+                            chatHistory.splice(0, chatHistory.length - 20);
+                        }
+                    }
+                } catch (err) {
+                    loadingDiv.textContent = '⚠️ Lỗi mạng: ' + err.message;
+                } finally {
+                    aiChatInput.disabled = false;
+                    btnSendAiChat.disabled = false;
+                    aiChatInput.focus();
+                    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+                }
+            }
+        });
+    </script>
+}
